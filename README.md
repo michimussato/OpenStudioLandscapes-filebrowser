@@ -299,4 +299,13 @@ To follow up on the previous LinkedIn publications, visit:
 
 ***
 
+Todo
+
+```
+2026/11/29 21:38:37 Using config file: /config/settings.json
+2026/11/29 21:38:37 WARNING: filebrowser.db can't be found. Initialing in /database/
+2026/11/29 21:38:37 Using database: /database/filebrowser.db
+Error: open /database/filebrowser.db: permission denied
+```
+
 Last changed: **2026-10-25 20:33:09 UTC**

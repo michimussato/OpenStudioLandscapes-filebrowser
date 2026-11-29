@@ -54,6 +54,11 @@ class Config(FeatureBaseModel):
         description="Where on the host to store the database.",
     )
 
+    filebrowser_db: pathlib.Path = Field(
+        default=pathlib.Path("{DOT_LANDSCAPES}/{LANDSCAPE}/{FEATURE}/filebrowser_db"),
+        description="Where on the host to store the database (full path to database.db).",
+    )
+
     filebrowser_shared_dir_host: pathlib.Path = Field(
         default=pathlib.Path("{DOT_LANDSCAPES}/{LANDSCAPE}/{FEATURE}/shared"),
         description="Set the shared directory on the host. If you want this "
@@ -116,6 +121,28 @@ class Config(FeatureBaseModel):
                 }
             )
         )
+
+        return ret
+
+    @property
+    def filebrowser_db_expanded(self) -> pathlib.Path:
+        LOGGER.debug(f"{self.env = }")
+        if self.env is None:
+            raise KeyError("`env` is `None`.")
+
+        LOGGER.debug(f"Expanding {self.filebrowser_db}...")
+        ret = pathlib.Path(
+            self.filebrowser_db.expanduser()  # pylint: disable=E1101
+            .as_posix()
+            .format(
+                **{
+                    "FEATURE": self.feature_name,
+                    **self.env,
+                }
+            )
+        )
+
+
 
         return ret
 
