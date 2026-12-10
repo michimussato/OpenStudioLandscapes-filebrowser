@@ -174,15 +174,16 @@ def compose_filebrowser(
     elif "network_mode" in compose_networks:
         network_dict = {"network_mode": compose_networks["network_mode"]}
 
-    db_dir: pathlib.Path = CONFIG.filebrowser_db_dir_expanded
-    db_dir.mkdir(parents=True, exist_ok=True)
+    db_path: pathlib.Path = CONFIG.filebrowser_db_expanded
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    db_path.touch()
 
     shared_directory: pathlib.Path = CONFIG.filebrowser_shared_dir_host_expanded
     shared_directory.mkdir(parents=True, exist_ok=True)
 
     volumes_dict = {
         "volumes": [
-            f"{db_dir.as_posix()}:/database",
+            f"{db_path.as_posix()}:/database/{db_path.name}",
             f"{shared_directory.as_posix()}:{CONFIG.filebrowser_shared_dir_container.as_posix()}:{CONFIG.filebrowser_shared_dir_permission}",
         ]
     }
@@ -230,7 +231,7 @@ def compose_filebrowser(
 
     cmd_ = [
         "--database",
-        "/database/filebrowser.db",
+        f"/database/{db_path.name}",
         "--username",
         CONFIG.default_username,
         "--password",
@@ -254,6 +255,7 @@ def compose_filebrowser(
         "services": {
             service_name: {
                 "image": "docker.io/filebrowser/filebrowser",
+                "user": "${HOST_UID}:${HOST_GID}",
                 "container_name": container_name,
                 "hostname": host_name,
                 "domainname": config_engine.openstudiolandscapes__domain_lan,

@@ -49,9 +49,9 @@ class Config(FeatureBaseModel):
         examples=[i.name for i in FilebrowerRootPermission],
     )
 
-    filebrowser_db_dir: pathlib.Path = Field(
+    filebrowser_db: pathlib.Path = Field(
         default=pathlib.Path("{DOT_LANDSCAPES}/{LANDSCAPE}/{FEATURE}/filebrowser_db"),
-        description="Where on the host to store the database.",
+        description="Where on the host to store the database (full path to database.db).",
     )
 
     filebrowser_shared_dir_host: pathlib.Path = Field(
@@ -99,15 +99,16 @@ class Config(FeatureBaseModel):
         return hash_.decode("utf-8").replace("$", "$$")
 
     # EXPANDABLE PATHS
+
     @property
-    def filebrowser_db_dir_expanded(self) -> pathlib.Path:
+    def filebrowser_db_expanded(self) -> pathlib.Path:
         LOGGER.debug(f"{self.env = }")
         if self.env is None:
             raise KeyError("`env` is `None`.")
 
-        LOGGER.debug(f"Expanding {self.filebrowser_db_dir}...")
+        LOGGER.debug(f"Expanding {self.filebrowser_db}...")
         ret = pathlib.Path(
-            self.filebrowser_db_dir.expanduser()  # pylint: disable=E1101
+            self.filebrowser_db.expanduser()  # pylint: disable=E1101
             .as_posix()
             .format(
                 **{
